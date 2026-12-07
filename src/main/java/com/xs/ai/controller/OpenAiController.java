@@ -1,5 +1,6 @@
 package com.xs.ai.controller;
 
+import com.xs.ai.services.LoggingAdvisor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.PromptChatMemoryAdvisor;
@@ -39,7 +40,8 @@ public class OpenAiController {
                         今天的⽇期是
                          {current_date}
                         """)
-                .defaultAdvisors(new PromptChatMemoryAdvisor(chatMemory))
+                //添加拦截器
+                .defaultAdvisors(new PromptChatMemoryAdvisor(chatMemory),new LoggingAdvisor())
 //                .defaultFunctions("cancelBooking")
                 .build();
 
