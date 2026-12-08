@@ -23,7 +23,6 @@ public class OpenAiController {
     /**
      * defaultSystem 设置提示词
      *
-     * @param builder
      */
     public OpenAiController(ChatClient.Builder builder, ChatMemory chatMemory) {
         //defaultSystem设置预设词
@@ -36,13 +35,14 @@ public class OpenAiController {
                         在提供有关预订或取消预订的信息之前，您必须始终
                         从⽤户处获取以下信息：预订号、客户姓名。
                         在询问⽤户之前，请检查消息历史记录以获取此信息。
+                        再更改或者退订之气前，请先获取预定信息并且向用户确认信息。
                         请讲中⽂。
                         今天的⽇期是
                          {current_date}
                         """)
                 //添加拦截器
-                .defaultAdvisors(new PromptChatMemoryAdvisor(chatMemory),new LoggingAdvisor())
-//                .defaultFunctions("cancelBooking")
+                .defaultAdvisors(new PromptChatMemoryAdvisor(chatMemory), new LoggingAdvisor())
+                .defaultTools("cancelBooking", "getBookingDetails")
                 .build();
 
     }
@@ -53,8 +53,6 @@ public class OpenAiController {
      *                 .user(message)
      *                 .call()
      *                 .content() 等模型处理完，整个进行返回
-     * @param message
-     * @return
      */
     @CrossOrigin
     @GetMapping(value = "/ai/generateStreamAsString", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
