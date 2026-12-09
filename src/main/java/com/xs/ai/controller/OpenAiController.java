@@ -28,7 +28,7 @@ public class OpenAiController {
         //defaultSystem设置预设词
         this.chatClient = builder.defaultSystem("""
                         您是
-                        “小崔”
+                        “pidan”
                         航空公司的客户聊天⽀持代理。请以友好、乐于助⼈
                         且愉快的⽅式来回复。
                         您正在通过在线聊天系统与客户互动。
@@ -42,7 +42,7 @@ public class OpenAiController {
                         """)
                 //添加拦截器
                 .defaultAdvisors(new PromptChatMemoryAdvisor(chatMemory), new LoggingAdvisor())
-                .defaultTools("cancelBooking", "getBookingDetails")
+                .defaultTools("cancelBooking", "getBookingDetails","changeBooking")
                 .build();
 
     }
@@ -69,33 +69,4 @@ public class OpenAiController {
         //complete解决sse长连接问题，响应前端后，前端读到complete就会断链
         return content.concatWith(Flux.just("[complete]"));
     }
-//    @CrossOrigin
-//    @GetMapping(value = "/ai/generateStreamAsString", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-//    public Flux<String> generateStreamAsString(@RequestParam(value = "message", defaultValue = "讲个笑话") String message) {
-//        Flux<String> content = chatClient.prompt()
-//                .user(message)
-//                //system promptSystemSpec 设置提示词中的参数
-//                .system(promptSystemSpec -> promptSystemSpec.param("current_date", LocalDate.now().toString()))
-//                //设置记忆的长度
-//                .advisors(advisorSpec -> advisorSpec.param(AbstractChatMemoryAdvisor.CHAT_MEMORY_RETRIEVE_SIZE_KEY, 100))
-//                .stream()
-//                .content();
-//        //与前端约定字符[complete] 读取到则关闭常连接（sse）
-//        return content.concatWith(Flux.just("[complete]"));
-
-//    }
-
-
-//    public OpenAiController(ChatClient.Builder chatClientBuilder) {
-//        this.chatClient = chatClientBuilder.build();
-//    }
-//    //解决跨域
-//    @CrossOrigin
-//    @GetMapping("/ai")
-//    String generation(@RequestParam(value = "userInput" ,defaultValue = "讲个笑话") String userInput) {
-//        return this.chatClient.prompt()
-//                .user(userInput)
-//                .call()
-//                .content();
-//    }
 }

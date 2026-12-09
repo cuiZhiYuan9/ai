@@ -1,0 +1,12 @@
+logging:
+  file:
+    name: logs/flight-booking.log   # 相对于启动时的工作目录
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 7
+  level:
+    root: INFO
+    com.xs.ai: DEBUG                  # 本项目所有包
+    com.xs.ai.services.BookingTools: WARN   # 也可以只控制单个类
+    org.springframework.ai: DEBUG     # 看 Spring AI 的工具调用/请求细节
