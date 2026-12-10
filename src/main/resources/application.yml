@@ -9,4 +9,4 @@ logging:
     root: INFO
     com.xs.ai: DEBUG                  # 本项目所有包
     com.xs.ai.services.BookingTools: WARN   # 也可以只控制单个类
-    org.springframework.ai: DEBUG     # 看 Spring AI 的工具调用/请求细节
+    org.springframework.ai: INFO     # 看 Spring AI 的工具调用/请求细节

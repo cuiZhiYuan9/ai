@@ -4,7 +4,13 @@ import com.xs.ai.services.LoggingAdvisor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.PromptChatMemoryAdvisor;
+import org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.ai.vectorstore.SearchRequest;
+import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,14 +25,12 @@ import java.time.LocalDate;
 public class OpenAiController {
 
     private final ChatClient chatClient;
-
     /**
      * defaultSystem 设置提示词
-     *
      */
-    public OpenAiController(ChatClient.Builder builder, ChatMemory chatMemory) {
+    public OpenAiController(@Qualifier("openAiChatModel") ChatModel chatModel, ChatMemory chatMemory, VectorStore vectorStore) {
         //defaultSystem设置预设词
-        this.chatClient = builder.defaultSystem("""
+        this.chatClient = ChatClient.builder(chatModel).defaultSystem("""
                         您是
                         “pidan”
                         航空公司的客户聊天⽀持代理。请以友好、乐于助⼈
@@ -41,18 +45,20 @@ public class OpenAiController {
                          {current_date}
                         """)
                 //添加拦截器
-                .defaultAdvisors(new PromptChatMemoryAdvisor(chatMemory), new LoggingAdvisor())
-                .defaultTools("cancelBooking", "getBookingDetails","changeBooking")
+                .defaultAdvisors(new PromptChatMemoryAdvisor(chatMemory)
+                        , new LoggingAdvisor()
+                        , new QuestionAnswerAdvisor(vectorStore, SearchRequest.builder().build()))//rag
+                .defaultTools("cancelBooking", "getBookingDetails", "changeBooking")
                 .build();
 
     }
 
     /**
      * chatClient
-     *                 .prompt()
-     *                 .user(message)
-     *                 .call()
-     *                 .content() 等模型处理完，整个进行返回
+     * .prompt()
+     * .user(message)
+     * .call()
+     * .content() 等模型处理完，整个进行返回
      */
     @CrossOrigin
     @GetMapping(value = "/ai/generateStreamAsString", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
@@ -60,9 +66,9 @@ public class OpenAiController {
         Flux<String> content = chatClient
                 .prompt()
                 //使用lamda表达式动态给系统提示词中的current_date赋值
-                .system(k->k.param("current_date", LocalDate.now().toString()))
+                .system(k -> k.param("current_date", LocalDate.now().toString()))
                 //设置记忆长度
-                .advisors(advisorsSpec->advisorsSpec.param(AbstractChatMemoryAdvisor.CHAT_MEMORY_CONVERSATION_ID_KEY,100))
+                .advisors(advisorsSpec -> advisorsSpec.param(AbstractChatMemoryAdvisor.CHAT_MEMORY_CONVERSATION_ID_KEY, 100))
                 .user(message)
                 .stream()
                 .content();

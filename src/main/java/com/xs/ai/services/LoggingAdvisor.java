@@ -35,7 +35,7 @@ public class LoggingAdvisor implements CallAroundAdvisor, StreamAroundAdvisor {
         return chain.nextAroundStream(request)
                 .doOnNext(response -> {
                     String text = "";
-                    if (response.response().getResult().getOutput() == null) {
+                    if (response.response().getResult() == null) {
                         text="";
                     } else {
                         text = response.response().getResult().getOutput().getText();
